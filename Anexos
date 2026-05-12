@@ -1,0 +1,254 @@
+> # Renombrar variables difíciles
+> names(older_adults)[names(older_adults) == "vit_d(ng/ml)"] <- "vit_d"
+> names(older_adults)[names(older_adults) == "Exerc_#wk"] <- "exercise_wk"
+> names(older_adults)[names(older_adults) == "height(cm)"] <- "height_cm"
+> names(older_adults)[names(older_adults) == "weigh(lbs)"] <- "weight_lbs"
+> names(older_adults)[names(older_adults) == "Cr(mg/dl)"] <- "creatinine"
+> 
+> # Convertir vitamina D a numérica
+> older_adults$vit_d <- as.numeric(gsub(",", ".", older_adults$vit_d))
+Aviso:
+NAs introducidos por coerción > 
+> # Ver memoria
+> table(older_adults$memoria, useNA = "ifany")
+
+      Buena   Excelente        Mala   Muy buena No responde     No sabe     Regular        <NA> 
+        662          48         203         125           1           4         872         147 
+> # Convertir memoria ordinal a número
+> older_adults$memoria_num <- NA
+> 
+> older_adults$memoria_num[older_adults$memoria == "Mala"] <- 1
+> older_adults$memoria_num[older_adults$memoria == "Regular"] <- 2
+> older_adults$memoria_num[older_adults$memoria == "Buena"] <- 3
+> older_adults$memoria_num[older_adults$memoria == "Muy buena"] <- 4
+> older_adults$memoria_num[older_adults$memoria == "Excelente"] <- 5
+> 
+> table(older_adults$memoria_num, useNA = "ifany")
+
+   1    2    3    4    5 <NA> 
+ 203  872  662  125   48  152 
+> older_adults$vitd_grupo <- cut(older_adults$vit_d,
++                                breaks = c(-Inf, 20, 30, Inf),
++                                labels = c("Deficiencia", "Insuficiencia", "Normal"))
+> 
+> table(older_adults$vitd_grupo, useNA = "ifany")
+
+  Deficiencia Insuficiencia        Normal          <NA> 
+          539           950           571             2 
+> # Edad
+> aggregate(age ~ vitd_grupo, data = older_adults, mean, na.rm = TRUE)
+     vitd_grupo      age
+1   Deficiencia 72.11417
+2 Insuficiencia 70.51762
+3        Normal 70.14057
+> 
+> # Sexo
+> table(older_adults$sex, older_adults$vitd_grupo)
+        
+         Deficiencia Insuficiencia Normal
+  Hombre         146           438    369
+  Mujer          393           512    202
+> 
+> # Área
+> table(older_adults$area, older_adults$vitd_grupo)
+        
+         Deficiencia Insuficiencia Normal
+  Rural          199           335    189
+  Urbana         340           615    382
+> 
+> # Raza
+> table(older_adults$race, older_adults$vitd_grupo)
+                         
+                          Deficiencia Insuficiencia Normal
+  Ind\xedgena                      70            90     22
+  Blanco                           61           108     73
+  Mestizo                         348           629    380
+  Mulato                           13            41     18
+  Negro (afroecuatoriano)          13            33     26
+  No responde                       3             5      2
+  No sabe                          23            33     29
+  Otro                              8            11     21
+> 
+> # Acompañado
+> table(older_adults$acompanado, older_adults$vitd_grupo)
+                  
+                   Deficiencia Insuficiencia Normal
+  Solo(a)                   53            75     56
+  Acompa\xf1ado(a)         486           875    515
+> 
+> # Salud
+> table(older_adults$salud, older_adults$vitd_grupo)
+             
+              Deficiencia Insuficiencia Normal
+  Buena               121           196    114
+  Excelente             3             8     13
+  Mala                127           183    100
+  Muy buena            14            38      6
+  No responde           0             1      0
+  No sabe               1             3      0
+  Regular             273           521    338
+> 
+> # HTA
+> table(older_adults$HTA_tto, older_adults$vitd_grupo)
+             
+              Deficiencia Insuficiencia Normal
+  No                   92           190    100
+  No responde           0             1      0
+  Si                  137           201    119
+> 
+> # Diabetes
+> table(older_adults$DM_tto1, older_adults$vitd_grupo)
+    
+     Deficiencia Insuficiencia Normal
+  No          18            42     34
+  Si          57            67     36
+> 
+> # Fumar
+> table(older_adults$smoke, older_adults$vitd_grupo)
+                         
+                          Deficiencia Insuficiencia Normal
+  Antes fumaba pero ya no          93           246    210
+  Fuma actualmente                 32           102     96
+  No responde                       0             1      0
+  No sabe                           2             2      0
+  Nunca ha fumado                 412           599    265
+> 
+> # Ejercicio
+> aggregate(exercise_wk ~ vitd_grupo, data = older_adults, mean, na.rm = TRUE)
+     vitd_grupo exercise_wk
+1   Deficiencia    4.187919
+2 Insuficiencia    4.314465
+3        Normal    4.464646
+> 
+> # Glucosa
+> aggregate(glucosa ~ vitd_grupo, data = older_adults, mean, na.rm = TRUE)
+     vitd_grupo  glucosa
+1   Deficiencia 109.3043
+2 Insuficiencia 109.1905
+3        Normal 108.0946
+> 
+> # Colesterol
+> aggregate(colester ~ vitd_grupo, data = older_adults, mean, na.rm = TRUE)
+     vitd_grupo colester
+1   Deficiencia 206.5343
+2 Insuficiencia 201.1547
+3        Normal 195.8757
+> 
+> # HDL
+> aggregate(hdl_c ~ vitd_grupo, data = older_adults, mean, na.rm = TRUE)
+     vitd_grupo    hdl_c
+1   Deficiencia 49.79777
+2 Insuficiencia 47.39474
+3        Normal 47.03152
+> 
+> # LDL
+> aggregate(ldl_c ~ vitd_grupo, data = older_adults, mean, na.rm = TRUE)
+     vitd_grupo    ldl_c
+1   Deficiencia 120.0965
+2 Insuficiencia 120.9797
+3        Normal 119.2206
+> 
+> # Creatinina
+> aggregate(creatinine ~ vitd_grupo, data = older_adults, mean, na.rm = TRUE)
+     vitd_grupo creatinine
+1   Deficiencia  0.7795176
+2 Insuficiencia  0.8377684
+3        Normal  0.9405779
+> datos_corr <- na.omit(data.frame(
++     vit_d = older_adults$vit_d,
++     memoria = older_adults$memoria_num
++ ))
+> 
+> cor.test(datos_corr$vit_d,
++          datos_corr$memoria,
++          method = "spearman")
+
+	Spearman's rank correlation rho
+
+data:  datos_corr$vit_d and datos_corr$memoria
+S = 1.156e+09, p-value = 0.8943
+alternative hypothesis: true rho is not equal to 0
+sample estimates:
+        rho 
+0.003042217 
+
+Aviso:
+In cor.test.default(datos_corr$vit_d, datos_corr$memoria, method = "spearman") :
+  Cannot compute exact p-value with ties
+> plot(datos_corr$vit_d,
++      datos_corr$memoria,
++      xlab = "Vitamina D (ng/ml)",
++      ylab = "Memoria",
++      main = "Vitamina D y memoria",
++      pch = 19)
+> modelo_multi <- lm(memoria_num ~ vit_d + age + sex +
++                        HTA_tto + DM_tto1 +
++                        exercise_wk + smoke,
++                    data = older_adults)
+> 
+> summary(modelo_multi)
+
+Call:
+lm(formula = memoria_num ~ vit_d + age + sex + HTA_tto + DM_tto1 + 
+    exercise_wk + smoke, data = older_adults)
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-1.15757 -0.44432 -0.08711  0.13166  2.38055 
+
+Coefficients:
+                      Estimate Std. Error t value Pr(>|t|)   
+(Intercept)            5.50649    1.60095   3.440  0.00164 **
+vit_d                 -0.01402    0.01789  -0.784  0.43903   
+age                   -0.04936    0.02334  -2.115  0.04229 * 
+sexMujer               0.08366    0.37951   0.220  0.82692   
+HTA_ttoSi              0.09610    0.34786   0.276  0.78412   
+DM_tto1Si              0.48107    0.35664   1.349  0.18684   
+exercise_wk            0.07640    0.06734   1.135  0.26501   
+smokeFuma actualmente -0.05352    0.64064  -0.084  0.93394   
+smokeNunca ha fumado  -0.24740    0.40489  -0.611  0.54550   
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
+Residual standard error: 0.7713 on 32 degrees of freedom
+  (2021 observations deleted due to missingness)
+Multiple R-squared:  0.2733,	Adjusted R-squared:  0.09167 
+F-statistic: 1.505 on 8 and 32 DF,  p-value: 0.1946
+
+> plot(modelo_multi, which = 1)
+> plot(modelo_multi, which = 2)
+> plot(modelo_multi, which = 3)
+> plot(modelo_multi, which = 5)
+> vif(modelo_multi)
+                GVIF Df GVIF^(1/(2*Df))
+vit_d       1.577871  1        1.256133
+age         1.178876  1        1.085760
+sex         2.444859  1        1.563605
+HTA_tto     1.984665  1        1.408781
+DM_tto1     2.033968  1        1.426172
+exercise_wk 1.213796  1        1.101724
+smoke       2.747215  2        1.287429
+> modelo_nulo <- lm(memoria_num ~ 1, data = older_adults)
+> 
+> anova(modelo_nulo, modelo_multi)
+Error en anova.lmlist(object, ...): 
+  models were not all fitted to the same size of dataset
+
+> modelo_nulo <- lm(memoria_num ~ 1, data = older_adults)
+> 
+> anova(modelo_multi)
+Analysis of Variance Table
+
+Response: memoria_num
+            Df  Sum Sq Mean Sq F value  Pr(>F)  
+vit_d        1  0.9523 0.95234  1.6010 0.21490  
+age          1  2.7041 2.70407  4.5458 0.04077 *
+sex          1  0.1812 0.18122  0.3046 0.58482  
+HTA_tto      1  1.1254 1.12539  1.8919 0.17854  
+DM_tto1      1  1.3203 1.32031  2.2196 0.14606  
+exercise_wk  1  0.6376 0.63761  1.0719 0.30828  
+smoke        2  0.2392 0.11960  0.2011 0.81888  
+Residuals   32 19.0350 0.59484                  
+---
+Signif. codes:  0 ‘***’ 0.001 ‘**’ 0.01 ‘*’ 0.05 ‘.’ 0.1 ‘ ’ 1
+
